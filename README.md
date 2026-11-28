@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/hero-v2.png" alt="The headline Lyrics on your desktop, with the line Every word lights up as it is sung. One colour per singer. Below, the widget on a dark see-through card over a wallpaper of a beach seen from a cave: the sung line Count the bells until the dawn is near fills word by word in the second singer's green, the lines around it smaller and dimmer, with previous, pause, next and switch-source buttons under it" width="100%">
+<img src="docs/media/hero-v2.png" alt="The headline Lyrics on your desktop, with the line Every word lights up as it is sung. One colour per singer. On the left, the widget straight on a wallpaper of a beach seen from a cave, with no card behind it: a singer chip reading Ada Vale above the sung line Salt and silver written in the sand, filling word by word in orange, the lines before and after smaller and dimmer, and a column of previous, pause, next and switch-source buttons" width="100%">
 
 **Synced lyrics on your [DMS](https://github.com/duxlabs-dev/dux-shell) desktop.**
 
