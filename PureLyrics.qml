@@ -442,7 +442,7 @@ DesktopPluginComponent {
             shadowEnabled: true
             shadowColor: Theme.shadowStrong
             shadowBlur: 0.6
-            shadowVerticalOffset: 2
+            shadowVerticalOffset: Theme.spacingXXS
         }
         Behavior on opacity {
             NumberAnimation { duration: 600; easing.type: Easing.OutCubic }
@@ -459,7 +459,7 @@ DesktopPluginComponent {
                 id: art
                 anchors.fill: parent
                 source: TrackArtService.resolvedArtUrl
-                sourceSize: Qt.size(96, 96)
+                sourceSize: Qt.size(Theme.iconSizeLarge * 3, Theme.iconSizeLarge * 3)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
             }

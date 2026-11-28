@@ -282,7 +282,7 @@ Item {
             shadowEnabled: root.shadow && !root.rowShadow
             shadowColor: Theme.shadowStrong
             shadowBlur: 0.6
-            shadowVerticalOffset: 2
+            shadowVerticalOffset: Theme.spacingXXS
         }
 
         Repeater {
@@ -616,7 +616,7 @@ Item {
                 }
 
                 // Room for the shadow blur spill (0.6 x blurMax 24) plus its 2 px offset.
-                readonly property int shadowPad: 16
+                readonly property int shadowPad: Theme.spacingL
                 // Blurred once from a hidden copy of the glyphs, never per frame. A blur fed by glyphSource
                 // comes out empty when captured again, hence the copy.
                 StyledText {
