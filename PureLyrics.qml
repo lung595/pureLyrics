@@ -35,6 +35,7 @@ DesktopPluginComponent {
     readonly property bool showPlayer: pluginData.showPlayer ?? true
     readonly property real playerOpacity: (pluginData.playerOpacity ?? 100) / 100
     readonly property bool clickToSeek: pluginData.clickToSeek ?? true
+    readonly property bool followNewPlayer: pluginData.followNewPlayer ?? false
     readonly property bool playerOnHover: pluginData.playerOnHover ?? true
     // A hover column can still keep its room beside the lyrics, so it never covers them.
     readonly property bool hoverRoom: pluginData.hoverRoom ?? false
@@ -100,7 +101,8 @@ DesktopPluginComponent {
 
     readonly property var player: MprisController.activePlayer
 
-    // DMS keeps the current player while it plays; here the player that starts last takes the lyrics.
+    // Off by default: DMS keeps the current player while it plays. With followNewPlayer on, the player
+    // that starts last takes the lyrics.
     // YouTube thumbnail previews in Firefox play too, so they are left out.
     // setActivePlayer moves DMS's global active player (bar, dash too) and writes lastPlayerIdentity;
     // the pin is never touched, and while the pinned player plays DMS picks it, so nothing is followed.
@@ -125,7 +127,7 @@ DesktopPluginComponent {
             readonly property bool preview: MprisController.isFirefoxYoutubeHoverPreview(modelData)
             readonly property bool candidate: modelData.isPlaying && modelData.canControl && !preview
             function take() {
-                if (candidate && !root.pinnedPlaying && modelData !== MprisController.activePlayer) {
+                if (root.followNewPlayer && candidate && !root.pinnedPlaying && modelData !== MprisController.activePlayer) {
                     root.previousPlayer = MprisController.activePlayer;
                     MprisController.setActivePlayer(modelData);
                 }
@@ -133,7 +135,7 @@ DesktopPluginComponent {
             onCandidateChanged: {
                 take();
                 const prev = root.previousPlayer;
-                if (preview && modelData === MprisController.activePlayer && !root.pinnedPlaying
+                if (root.followNewPlayer && preview && modelData === MprisController.activePlayer && !root.pinnedPlaying
                         && prev && prev !== modelData && prev.isPlaying && MprisController.availablePlayers.indexOf(prev) >= 0)
                     MprisController.setActivePlayer(prev);
             }
@@ -153,40 +155,6 @@ DesktopPluginComponent {
         id: prefs
         property bool smoothLyrics: root.smoothSweep
         property var lyricsFocusTarget: null
-    }
-
-    // DMS only corrects drift past 1 s. A gap past 0.2 s seen on two probes in a row gets corrected here,
-    // and two probes keep one coarse Position from moving the lyrics.
-    Timer {
-        id: driftProbe
-        property real lastDrift: 0
-        interval: 2000
-        repeat: true
-        running: !!overlay && overlay.visible && overlay.synced && overlay.playing && overlay.controller.busName !== "" && DMSService.isConnected
-        onRunningChanged: lastDrift = 0
-        onTriggered: {
-            const c = overlay.controller;
-            const token = c.serial;
-            const name = c.busName;
-            DMSService.dbusGetProperty("session", name, "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", "Position", response => {
-                if (token !== c.serial || name !== c.busName || !c.playing || response.error)
-                    return;
-                const observed = Number(response.result?.value) / 1e6;
-                const drift = observed - c.currentTime();
-                if (!Number.isFinite(drift) || Math.abs(drift) < 0.2 || Math.abs(drift) >= 1) {
-                    lastDrift = 0;
-                    return;
-                }
-                if (Math.sign(drift) !== Math.sign(lastDrift)) {
-                    lastDrift = drift;
-                    return;
-                }
-                lastDrift = 0;
-                c.anchorPosition = observed;
-                c.anchorWall = Date.now();
-                c.resync();
-            });
-        }
     }
 
     LyricsOverlay {
@@ -472,7 +440,7 @@ DesktopPluginComponent {
         layer.effect: MultiEffect {
             autoPaddingEnabled: true
             shadowEnabled: true
-            shadowColor: Qt.rgba(0, 0, 0, 0.55)
+            shadowColor: Theme.shadowStrong
             shadowBlur: 0.6
             shadowVerticalOffset: 2
         }
@@ -481,8 +449,8 @@ DesktopPluginComponent {
         }
 
         ClippingRectangle {
-            width: 48
-            height: 48
+            width: Theme.iconSizeLarge + Theme.spacingL
+            height: width
             radius: Theme.cornerRadius
             color: Theme.surfaceContainerHighest
             visible: art.status === Image.Ready && !columnCover.shown
@@ -500,7 +468,7 @@ DesktopPluginComponent {
         Column {
             id: headerText
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(Math.max(title.implicitWidth, artist.implicitWidth), header.parent.width - 48 - Theme.spacingM * 3)
+            width: Math.min(Math.max(title.implicitWidth, artist.implicitWidth), header.parent.width - Theme.iconSizeLarge - Theme.spacingL - Theme.spacingM * 3)
 
             StyledText {
                 id: title
@@ -535,8 +503,8 @@ DesktopPluginComponent {
         readonly property bool alignLeft: (root.playerSide === "left") === (root.coverSide === "inner")
         x: Math.max(0, Math.min(root.width - width, alignLeft ? transport.x : transport.x + transport.width - width))
         y: transport.y - height - transport.spacing
-        width: 48
-        height: 48
+        width: Theme.iconSizeLarge + Theme.spacingL
+        height: width
         radius: Theme.cornerRadius
         color: Theme.surfaceContainerHighest
         opacity: header.opacity

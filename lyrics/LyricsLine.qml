@@ -280,7 +280,7 @@ Item {
             blur: root.shownBlur
             blurMax: 24
             shadowEnabled: root.shadow && !root.rowShadow
-            shadowColor: Qt.rgba(0, 0, 0, 0.55)
+            shadowColor: Theme.shadowStrong
             shadowBlur: 0.6
             shadowVerticalOffset: 2
         }
@@ -445,9 +445,9 @@ Item {
                     id: dot
                     x: Theme.spacingS
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 6
-                    height: 6
-                    radius: 3
+                    width: Theme.spacingS - Theme.spacingXXS
+                    height: width
+                    radius: width / 2
                     color: chip.accent
                 }
                 StyledText {
@@ -650,7 +650,7 @@ Item {
                         blur: 0.6
                         blurMax: 24
                         colorization: 1
-                        colorizationColor: "black"
+                        colorizationColor: Theme.shadowStrong
                         autoPaddingEnabled: false
                         paddingRect: Qt.rect(row.shadowPad, row.shadowPad, row.shadowPad, row.shadowPad)
                     }

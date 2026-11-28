@@ -29,9 +29,9 @@ shrink as they move away.
 
 ### Before and after
 
-<img src="docs/media/before-after.png" alt="Left: the upstream widget shows three small lines of plain text with the sung line in orange. Right: this fork shows the same line large and bold, filling word by word, with the lines around it smaller and dimmer" width="100%">
+<img src="docs/media/before-after.png" alt="Left: the lildengzi/pureLyrics widget shows three small lines of plain text with the sung line in orange. Right: Pure Lyrics+ shows the same line large and bold, filling word by word, with the lines around it smaller and dimmer" width="100%">
 
-*Left: upstream pureLyrics at its defaults. Right: this fork. Same song, same moment.*
+*Left: lildengzi/pureLyrics at its defaults. Right: Pure Lyrics+. Same song, same moment.*
 
 The demo song, its lyrics and its singers are made up for these captures.
 
@@ -40,8 +40,8 @@ The demo song, its lyrics and its singers are made up for these captures.
 A floating desktop widget that shows DMS's own synced lyrics view: word-by-word fill, spring
 scrolling, lines that grow into the centre, fill in the DMS theme colour.
 
-Fork of [lildengzi/pureLyrics](https://github.com/lildengzi/pureLyrics). Version 2 drops the
-plugin's own fetching and rendering. `lyrics/` holds a copy of DMS 2.1.2's `LyricsOverlay`,
+Inspired by [lildengzi/pureLyrics](https://github.com/lildengzi/pureLyrics). It has no fetching
+or rendering of its own. `lyrics/` holds a copy of DMS 2.1.2's `LyricsOverlay`,
 `LyricsLine` and `LyricsModel.js` (MIT, see `lyrics/LICENSE-DMS`), changed for the options below.
 The sung fill takes the DMS theme colour (`Theme.primary`) instead of the cover-art accent.
 
@@ -54,11 +54,8 @@ The sung fill takes the DMS theme colour (`Theme.primary`) instead of the cover-
   Turn it on for the gliding fill of the dash; it redraws every frame while a line is sung.
 - **Low power** (on by default) turns off floating words, depth blur, text shadow and glow, and
   steps a smooth sweep at 30 fps. Turn it off to use those effects.
-- DMS only corrects lyrics that drift more than 1 s from the player. The widget checks the
-  player's position every 2 s while playing and corrects a drift past 0.2 s seen twice in a row.
 - The widget hides when no player is playing, and then drops its lyrics subscription.
-- While playback is paused the widget stays on screen as a still frame: clocks, glow and drift
-  checks stop, so it does not redraw. With Feishin paused, the whole DMS shell measured 1.4 % CPU.
+- While playback is paused the widget stays on screen as a still frame: clocks and glow stop, so it does not redraw. With Feishin paused, the whole DMS shell measured 1.4 % CPU.
 
 ## Settings
 
@@ -82,6 +79,7 @@ lines' options in one-line mode. **Reset to defaults** sits at the bottom (click
     the lyrics, by default, or the edge), keep room on hover (a hover column keeps the lyrics clear
     of it too), column gap (for a column with room: the lines beside it step aside), opacity (below
     100% they blur what is behind them when DMS blur is on)
+  - *Source*: follow the newest player (off by default; also moves DMS's active player)
   - *Seek*: click a line to seek
 - **Style**
   - *Motion*: low power (on by default, hides the effect settings), floating words, smooth sweep
@@ -109,9 +107,10 @@ cached across a plugin reload.
 
 Lyrics providers, sync and the followed player come from DMS Settings → Media.
 
-The widget follows the player that started playing last; Firefox's YouTube hover previews are
-ignored, and a pinned player wins while it plays. Following or switching moves DMS's own
-active player too (bar and dash).
+The widget shows DMS's active player. With *Follow the newest player* on (off by default), the
+player that started last takes the lyrics; Firefox's YouTube hover previews are ignored, and a
+pinned player wins while it plays. Following or switching moves DMS's own active player too
+(bar and dash).
 
 ## Requirements
 
@@ -119,9 +118,8 @@ active player too (bar and dash).
 
 ## Plugin id
 
-The id is `pureLyricsPlus`, not `pureLyrics`. DMS's registry already lists `pureLyrics` (the
-upstream plugin), so with that id DMS showed the registry's metadata and checked this fork's
-git remote for updates.
+The id is `pureLyricsPlus`, not `pureLyrics`. DMS's registry already lists `pureLyrics`
+(lildengzi's plugin), so with that id DMS showed the registry's metadata for it.
 
 ## License
 

@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
 // One category of the settings. Shown while its tab is open, or during a search when one of its
 // settings matches; then only the matching settings show (label, description, group or category name).
@@ -77,10 +78,10 @@ Item {
         Row {
             spacing: Theme.spacingS
             height: 28
-            DankIcon {
+            DIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: page.icon
-                size: 20
+                size: Theme.iconSizeMedium
                 color: Theme.primary
             }
             StyledText {

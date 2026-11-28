@@ -60,51 +60,15 @@ PluginSettings {
             spacing: Theme.spacingM
 
             // Search field
-            Rectangle {
+            DTextField {
+                id: input
                 width: parent.width
-                height: 44
-                radius: height / 2
-                color: Theme.surfaceContainerHigh
-                border.width: input.activeFocus || view.query ? 2 : 1
-                border.color: input.activeFocus || view.query ? Theme.primary : Theme.outline
-
-                DankIcon {
-                    id: glass
-                    anchors.left: parent.left
-                    anchors.leftMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: "search"
-                    size: 20
-                    color: view.query ? Theme.primary : Theme.surfaceVariantText
-                }
-
-                TextInput {
-                    id: input
-                    anchors.left: glass.right
-                    anchors.leftMargin: Theme.spacingS
-                    anchors.right: parent.right
-                    anchors.rightMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    clip: true
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeMedium
-                    color: Theme.surfaceText
-                    selectionColor: Theme.primary
-                    selectedTextColor: Theme.primaryText
-                    maximumLength: 60
-                    Accessible.role: Accessible.EditableText
-                    Accessible.name: I18n.tr("Search settings")
-                    onTextChanged: view.query = text
-                    Keys.onEscapePressed: text = ""
-
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: !input.text && !input.preeditText
-                        text: I18n.tr("Search settings (Ctrl+F)")
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.surfaceVariantText
-                    }
-                }
+                leftIconName: "search"
+                placeholderText: I18n.tr("Search settings (Ctrl+F)")
+                showClearButton: true
+                maximumLength: 60
+                Accessible.name: I18n.tr("Search settings")
+                onTextChanged: view.query = text
             }
 
             Row {
@@ -114,7 +78,7 @@ PluginSettings {
                 // Category tabs
                 Column {
                     id: tabs
-                    width: root.width < 420 ? 48 : 150
+                    width: root.width < 420 ? Theme.iconSize + Theme.spacingL * 2 : 150
                     spacing: Theme.spacingXS
 
                     Repeater {
@@ -127,7 +91,7 @@ PluginSettings {
                             readonly property bool dimmed: !!view.query.trim() && modelData.matches === 0
 
                             width: tabs.width
-                            height: 44
+                            height: Theme.menuItemHeight
                             radius: height / 2
                             color: open ? Theme.secondaryContainer : hover.hovered ? Theme.withAlpha(Theme.surfaceText, 0.08) : "transparent"
                             opacity: dimmed ? 0.4 : 1
@@ -140,13 +104,13 @@ PluginSettings {
 
                             Row {
                                 anchors.verticalCenter: parent.verticalCenter
-                                x: tabs.width < 100 ? (parent.width - 20) / 2 : 14
+                                x: tabs.width < 100 ? (parent.width - Theme.iconSizeMedium) / 2 : Theme.spacingM
                                 spacing: Theme.spacingS
 
-                                DankIcon {
+                                DIcon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: tab.modelData.icon
-                                    size: 20
+                                    size: Theme.iconSizeMedium
                                     filled: tab.open
                                     color: tab.open ? Theme.onSecondaryContainer : Theme.surfaceVariantText
                                 }
@@ -405,6 +369,17 @@ PluginSettings {
                                 minimum: 10
                                 maximum: 100
                                 unit: "%"
+                            }
+                        }
+
+                        SettingsSection {
+                            title: I18n.tr("Source")
+
+                            ToggleSetting {
+                                settingKey: "followNewPlayer"
+                                label: I18n.tr("Follow the newest player")
+                                description: I18n.tr("When another player starts, show its lyrics. This also makes it DMS's active player in the bar and dash.")
+                                defaultValue: false
                             }
                         }
 
