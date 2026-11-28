@@ -94,7 +94,8 @@ FocusScope {
     readonly property bool synced: controller.synced
     readonly property bool unsynced: ready && !synced
     readonly property bool showFollow: ready && synced && !following
-    readonly property bool animationsEnabled: !SettingsData.reduceMotion && Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
+    // Theme.reduceMotion covers "motion off" on DMS after 2.1.2; 2.1.2 has springMotionDisabled instead.
+    readonly property bool animationsEnabled: !(Theme.reduceMotion ?? SettingsData.reduceMotion) && !(Theme.springMotionDisabled ?? false)
     readonly property bool sweep: (root.player?.smoothLyrics ?? MediaOptions.defaults.smoothLyrics) && animationsEnabled
     readonly property bool playing: controller.playing
     readonly property real sampleTime: controller.sampleTime
@@ -384,7 +385,7 @@ FocusScope {
     // the new line instead of starting over.
     SpringMotion {
         id: scrollSpring
-        enabled: !Theme.springMotionDisabled
+        enabled: !(Theme.springMotionDisabled ?? Theme.motionOff ?? false)
         stiffness: DashMetrics.lyricsScrollStiffness
         damping: DashMetrics.lyricsScrollDamping
         positionEpsilon: DashMetrics.lyricsScrollSettleDistance

@@ -252,7 +252,10 @@ function isRtl(text) {
 // the lyrics name it already, else takes the next credit nobody has, so a named v1 and an unnamed v2
 // never show the same artist, even when v1's name is spelled unlike its credit.
 function voiceCredits(lines, credits) {
-    const parts = lines.flatMap(line => line.parts ?? []);
+    // QV4 has no Array.prototype.flatMap.
+    const parts = [];
+    for (const line of Array.from(lines ?? []))
+        parts.push(...Array.from(line.parts ?? []));
     const used = new Set(parts.map(part => part.voiceName.toLowerCase()).filter(name => name));
     const numbers = [...new Set(parts.filter(part => part.side !== 0 && !part.voiceName).map(part => Number(/^v(\d+)$/.exec(part.voice)?.[1] ?? 0)))].filter(number => number > 0).sort((a, b) => a - b);
     const byVoice = [];
@@ -281,5 +284,5 @@ function singerFor(part, credits, artistLabel) {
         return number >= 1000 ? "" : artistLabel;
     if (part.chorus)
         return "";
-    return number > 0 ? credits[number - 1] ?? "" : "";
+    return number > 0 ? credits?.[number - 1] ?? "" : "";
 }

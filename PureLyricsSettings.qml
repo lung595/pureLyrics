@@ -78,7 +78,7 @@ PluginSettings {
                 // Category tabs
                 Column {
                     id: tabs
-                    width: root.width < 420 ? Theme.iconSize + Theme.spacingL * 2 : 150
+                    width: root.width < 420 ? Theme.iconSize + Theme.spacingL * 2 : Theme.iconSize * 6 + Theme.spacingS
                     spacing: Theme.spacingXS
 
                     Repeater {

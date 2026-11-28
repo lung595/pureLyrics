@@ -417,7 +417,7 @@ DesktopPluginComponent {
         anchors.fill: parent
         radius: overlay.radius
         color: "transparent"
-        border.width: 1
+        border.width: Theme.outlineWidth
         border.color: Theme.withAlpha(Theme.outline, root.borderOpacity)
         visible: root.borderOpacity > 0
     }

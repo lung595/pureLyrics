@@ -77,7 +77,7 @@ Item {
 
         Row {
             spacing: Theme.spacingS
-            height: 28
+            height: Theme.iconSize + Theme.spacingXS
             DIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: page.icon

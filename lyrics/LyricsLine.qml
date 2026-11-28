@@ -452,7 +452,7 @@ Item {
                 }
                 StyledText {
                     id: label
-                    x: dot.x + dot.width + Theme.spacingXS + 2
+                    x: dot.x + dot.width + Theme.spacingXS + Theme.spacingXXS
                     anchors.verticalCenter: parent.verticalCenter
                     width: pill.width - x - Theme.spacingS
                     text: chip.name
