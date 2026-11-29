@@ -78,7 +78,10 @@ PluginSettings {
                 // Category tabs
                 Column {
                     id: tabs
-                    width: root.width < 420 ? Theme.iconSize + Theme.spacingL * 2 : Theme.iconSize * 6 + Theme.spacingS
+                    readonly property real wideWidth: Theme.iconSize * 6 + Theme.spacingS
+                    // Labels show while the settings beside the wide tabs keep about 18 em, room for a readable description line.
+                    readonly property bool compact: root.width < wideWidth + Theme.spacingM + Theme.fontSizeMedium * 18
+                    width: compact ? Theme.iconSize + Theme.spacingL * 2 : wideWidth
                     spacing: Theme.spacingXS
 
                     Repeater {
@@ -104,7 +107,7 @@ PluginSettings {
 
                             Row {
                                 anchors.verticalCenter: parent.verticalCenter
-                                x: tabs.width < 100 ? (parent.width - Theme.iconSizeMedium) / 2 : Theme.spacingM
+                                x: tabs.compact ? (parent.width - Theme.iconSizeMedium) / 2 : Theme.spacingM
                                 spacing: Theme.spacingS
 
                                 DIcon {
@@ -116,7 +119,7 @@ PluginSettings {
                                 }
                                 StyledText {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    visible: tabs.width >= 100
+                                    visible: !tabs.compact
                                     text: tab.modelData.title
                                     font.pixelSize: Theme.fontSizeMedium
                                     font.weight: tab.open ? Font.Bold : Font.Medium

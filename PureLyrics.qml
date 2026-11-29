@@ -97,7 +97,8 @@ DesktopPluginComponent {
     implicitWidth: 600
     implicitHeight: 260
     minWidth: 200
-    minHeight: 60
+    // One sung line between the viewport's spacingM margins: its smallest size, fontSizeXLarge at the default 140 %, is about fontSizeDisplay tall.
+    minHeight: Theme.fontSizeDisplay + Theme.spacingM * 2
 
     readonly property var player: MprisController.activePlayer
 
@@ -204,11 +205,11 @@ DesktopPluginComponent {
     // A column needs the height of its buttons (1, 1.5, 1, then 0.75 for the swap) and, while the header shows,
     // of the header and the cover above them, as transport.minY counts; a widget too short for it keeps a row on the same side.
     // Its buttons are narrow so the column stays thin beside the lyrics.
-    // Measured from prevButton, headerText, the art and sourceButton.wanted, none of which depends on playerColumn, to avoid a binding loop.
+    // Measured from prevButton, headerText, the art, sourceButton.wanted and overlay.compact, none of which depends on playerColumn, to avoid a binding loop.
     // The header counts whenever it can show, not only while it does, so the layout does not flip row/column on each song.
     readonly property bool playerColumn: (playerPosition === "columnLeft" || playerPosition === "columnRight")
         && height >= prevButton.height * (3.5 + (sourceButton.wanted ? 0.75 : 0)) + transport.spacing * (sourceButton.wanted ? 3 : 2)
-            + (root.showHeader && root.height >= 140 ? header.y + headerText.height + Theme.spacingS + (art.status === Image.Ready ? columnCover.height + transport.spacing : 0) : Theme.spacingS)
+            + (root.showHeader && !overlay.compact ? header.y + headerText.height + Theme.spacingS + (art.status === Image.Ready ? columnCover.height + transport.spacing : 0) : Theme.spacingS)
             + Theme.spacingS
     readonly property string playerSide: {
         switch (playerPosition) {
@@ -255,7 +256,8 @@ DesktopPluginComponent {
         Behavior on y {
             NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
         }
-        visible: root.showPlayer && root.playerOpacity > 0 && root.height >= 120
+        // A row sits under the sung line, in the widget's lower half: its gap, its buttons and the bottom margin need that half.
+        visible: root.showPlayer && root.playerOpacity > 0 && root.height >= (Theme.spacingM + Theme.buttonHeightS + Theme.spacingS) * 2
         opacity: root.playerShown ? root.playerOpacity : 0
         enabled: opacity > 0.05
         // Slides in from the widget's edge in a column, from below in a row.
@@ -423,6 +425,7 @@ DesktopPluginComponent {
     }
 
     // Cover, title and artist until the first line is sung, then it fades away.
+    // Hidden while the lyrics view is compact; the view drops its own Unsynced heading then too.
     Row {
         id: header
         // Same edge as the lyrics: the overlay's content inset plus its viewport margin.
@@ -434,7 +437,7 @@ DesktopPluginComponent {
         readonly property int textAlign: root.resolvedAlign === "right" ? Text.AlignRight : Text.AlignLeft
         width: Math.min(implicitWidth, parent.width - edge * 2)
         spacing: Theme.spacingM
-        opacity: root.showHeader && root.height >= 140 && !overlay.unsynced && overlay.controller.activeIndex < 0 && !!root.player ? 1 : 0
+        opacity: root.showHeader && !overlay.compact && !overlay.unsynced && overlay.controller.activeIndex < 0 && !!root.player ? 1 : 0
         visible: opacity > 0
         layer.enabled: root.shadow
         layer.effect: MultiEffect {
