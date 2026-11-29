@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Io
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Widgets
@@ -100,7 +101,15 @@ FocusScope {
     readonly property bool playing: controller.playing
     readonly property real sampleTime: controller.sampleTime
     readonly property string trackKey: controller.trackKey
-    readonly property var items: synced ? LyricsModel.buildItems(LyricsModel.estimateWords(controller.lines), DashMetrics.lyricsBreakGap) : LyricsModel.plainItems(controller.plainLines)
+    // "replace", "below" or "off": lines in a script the DMS language does not read, in Latin letters.
+    property string romanize: "replace"
+    readonly property string language: (SessionData.locale || Qt.locale().name).split(/[_-]/)[0]
+    // A request, as JSON, to its romanized segments, or null when it could not be romanized.
+    property var romaji: ({})
+    readonly property var romajiShown: romanize === "off" ? ({}) : romaji
+    readonly property var romajiRequests: romanize === "off" || !ready ? [] : synced ? LyricsModel.romajiRequests(controller.lines, [], language) : LyricsModel.romajiRequests([], controller.plainLines, language)
+    onRomajiRequestsChanged: romanizer.request()
+    readonly property var items: synced ? LyricsModel.buildItems(LyricsModel.estimateWords(LyricsModel.romanizeLines(controller.lines, romajiShown, romanize === "below")), DashMetrics.lyricsBreakGap) : LyricsModel.romanizePlain(LyricsModel.plainItems(controller.plainLines), romajiShown, romanize === "below")
     readonly property int trackedCentre: synced ? LyricsModel.centreItem(items, sampleTime, controller.followIndex) : -1
     property int centreItem: -1
     property real centreTime: -Infinity
@@ -193,6 +202,57 @@ FocusScope {
 
     LyricsSubscription {
         active: root.visible && !root.lyrics
+    }
+
+    // One run per lyrics, for the requests not answered yet; uses the plugin's own venv when it has one.
+    Process {
+        id: romanizer
+
+        property bool again: false
+
+        function request() {
+            if (running) {
+                again = true;
+                return;
+            }
+            const asked = root.romajiRequests.filter(segments => !(JSON.stringify(segments) in root.romaji));
+            if (asked.length === 0)
+                return;
+            command = ["sh", "-c", "p=\"${XDG_DATA_HOME:-$HOME/.local/share}/pureLyricsPlus/venv/bin/python3\"; [ -x \"$p\" ] || p=python3; exec \"$p\" \"$0\" \"$1\"", decodeURIComponent(Qt.resolvedUrl("romanize.py").toString().replace("file://", "")), JSON.stringify(asked)];
+            running = true;
+        }
+
+        // Later, so the run that just ended has handed over its output first.
+        onExited: {
+            if (!again)
+                return;
+            again = false;
+            Qt.callLater(request);
+        }
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let result;
+                try {
+                    result = JSON.parse(text);
+                } catch (e) {
+                    console.warn("pureLyrics: romanization failed:", text);
+                    return;
+                }
+                // Keeps only what the lyrics shown still ask for, so the map never outgrows one song.
+                const romaji = {};
+                for (const segments of root.romajiRequests) {
+                    const key = JSON.stringify(segments);
+                    if (key in root.romaji)
+                        romaji[key] = root.romaji[key];
+                }
+                for (const [segments, roman] of result.lines)
+                    romaji[JSON.stringify(segments)] = roman;
+                root.romaji = romaji;
+                if (result.missing.length > 0)
+                    console.warn("pureLyrics: romanization needs the Python packages", result.missing.join(", "));
+            }
+        }
     }
 
     Binding {

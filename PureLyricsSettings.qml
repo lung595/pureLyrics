@@ -231,6 +231,22 @@ PluginSettings {
                         }
 
                         SettingsSection {
+                            title: I18n.tr("Romanization")
+
+                            SelectionSetting {
+                                settingKey: "romanize"
+                                label: I18n.tr("Romaji")
+                                description: I18n.tr("Lyrics in a script your DMS language does not use (Japanese, Chinese, Korean) in Latin letters, not translated. Japanese needs Sudachi, Chinese pypinyin: see the README.")
+                                defaultValue: "replace"
+                                options: [
+                                    { label: I18n.tr("Replace"), value: "replace" },
+                                    { label: I18n.tr("Below the line"), value: "below" },
+                                    { label: I18n.tr("Off"), value: "off" }
+                                ]
+                            }
+                        }
+
+                        SettingsSection {
                             title: I18n.tr("Other lines")
                             shown: !oneLineSw.value
 

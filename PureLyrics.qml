@@ -25,6 +25,7 @@ DesktopPluginComponent {
     readonly property int restWeight: pluginData.restWeight ?? 500
     readonly property bool smoothSweep: pluginData.smoothSweep ?? false
     readonly property bool oneLine: pluginData.oneLine ?? false
+    readonly property string romanize: pluginData.romanize ?? "replace"
     // Low power drops the effects that redraw every frame while words are sung.
     readonly property bool lowPower: pluginData.lowPower ?? true
     readonly property bool shadow: !lowPower && (pluginData.shadow ?? true)
@@ -170,6 +171,7 @@ DesktopPluginComponent {
         shadow: root.shadow
         glow: root.glow
         oneLine: root.oneLine
+        romanize: root.romanize
         clickToSeek: root.clickToSeek
         textScale: root.textScale
         lineSpacing: root.lineSpacing

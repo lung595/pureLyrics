@@ -74,6 +74,76 @@ function plainItems(lines) {
             }));
 }
 
+// Scripts romanize.py handles, and the ones each UI language reads besides Latin.
+const ROMANIZABLE = /[぀-ヿㇰ-ㇿｦ-ﾟ㐀-鿿豈-﫿가-힣]/g;
+const READS = {
+    ja: /[぀-ヿㇰ-ㇿｦ-ﾟ㐀-鿿豈-﫿]/,
+    zh: /[㐀-鿿豈-﫿]/,
+    ko: /[가-힣]/
+};
+
+function needsRomaji(text, language) {
+    const found = (text ?? "").match(ROMANIZABLE);
+    const reads = READS[language];
+    return !!found && (!reads || found.some(c => !reads.test(c)));
+}
+
+// What romanize.py gets for a part: its word cues, so each cue keeps its own timing, or the whole part.
+function partSegments(part) {
+    return part.w.length > 0 ? part.w.map(word => word.x) : [part.x];
+}
+
+function romajiRequests(lines, plainLines, language) {
+    const requests = [];
+    for (const line of lines) {
+        for (const part of line.parts) {
+            if (needsRomaji(part.x, language))
+                requests.push(partSegments(part));
+        }
+    }
+    for (const text of plainLines) {
+        if (needsRomaji(text, language))
+            requests.push([text]);
+    }
+    return requests;
+}
+
+// romaji maps a request, as JSON, to its romanized segments. Replace swaps each part's text; below
+// keeps it and adds the romaji as a background part right under it, sung on the same cues.
+function romanizeLines(lines, romaji, below) {
+    return lines.map(line => {
+        let changed = false;
+        const parts = [];
+        for (const part of line.parts) {
+            const segments = romaji[JSON.stringify(partSegments(part))];
+            if (!segments) {
+                parts.push(part);
+                continue;
+            }
+            changed = true;
+            const roman = Object.assign({}, part, {
+                x: segments.join(""),
+                w: part.w.map((word, i) => Object.assign({}, word, { x: segments[i] }))
+            });
+            if (below)
+                parts.push(part, Object.assign(roman, { background: true }));
+            else
+                parts.push(roman);
+        }
+        return changed ? Object.assign({}, line, {
+            parts,
+            x: below ? line.x : parts.map(part => part.x).join("\n")
+        }) : line;
+    });
+}
+
+function romanizePlain(items, romaji, below) {
+    return items.map(item => {
+        const segments = romaji[JSON.stringify([item.text])];
+        return segments ? Object.assign({}, item, below ? { sub: segments[0] } : { text: segments[0] }) : item;
+    });
+}
+
 // The break being played wins over the line before it, and the line moving in early wins over the break.
 function centreItem(items, at, followIndex) {
     let centre = 0;

@@ -336,14 +336,32 @@ Item {
             height: item?.implicitHeight ?? 0
             active: root.isPlain
 
-            sourceComponent: StyledText {
-                text: root.item.text || " "
-                color: Theme.onSurfaceVariant
-                font.pixelSize: root.leadFontSize
-                font.weight: Theme.fontWeightMedium
-                horizontalAlignment: root.textAlign === "left" ? Text.AlignLeft : root.textAlign === "right" ? Text.AlignRight : Text.AlignHCenter
-                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                Accessible.ignored: true
+            sourceComponent: Column {
+                spacing: Theme.spacingXS
+
+                StyledText {
+                    width: parent.width
+                    text: root.item.text || " "
+                    color: Theme.onSurfaceVariant
+                    font.pixelSize: root.leadFontSize
+                    font.weight: Theme.fontWeightMedium
+                    horizontalAlignment: root.textAlign === "left" ? Text.AlignLeft : root.textAlign === "right" ? Text.AlignRight : Text.AlignHCenter
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                    Accessible.ignored: true
+                }
+
+                // Romaji under the line, at the size background vocals use.
+                StyledText {
+                    width: parent.width
+                    visible: !!root.item.sub
+                    text: root.item.sub ?? ""
+                    color: Theme.onSurfaceVariant
+                    font.pixelSize: Math.round(root.leadFontSize * Theme.fontSizeLarge / Theme.fontSizeXLarge)
+                    font.weight: Theme.fontWeightMedium
+                    horizontalAlignment: root.textAlign === "left" ? Text.AlignLeft : root.textAlign === "right" ? Text.AlignRight : Text.AlignHCenter
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                    Accessible.ignored: true
+                }
             }
         }
 

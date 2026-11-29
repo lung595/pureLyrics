@@ -55,6 +55,8 @@ The sung fill takes the DMS theme colour (`Theme.primary`) instead of the cover-
 - **Low power** (on by default) turns off floating words, depth blur, text shadow and glow, and
   steps a smooth sweep at 30 fps. Turn it off to use those effects.
 - The widget hides when no player is playing, and then drops its lyrics subscription.
+- Romanization runs one short Python process per song (about 0.05 s), only for lyrics in a script
+  the DMS language does not read, and keeps its answer for as long as the song is shown.
 - While playback is paused the widget stays on screen as a still frame: clocks and glow stop, so it does not redraw. With Feishin paused, the whole DMS shell measured 1.4 % CPU.
 
 ## Settings
@@ -69,6 +71,8 @@ lines' options in one-line mode. **Reset to defaults** sits at the bottom (click
   - *Font*: font (any installed family, or the DMS font), sung line size, sung line weight
   - *Layout*: alignment (auto, left, centre, right, or follow the widget's side of the screen),
     duet sides (first singer left, second right, when not on Auto), one line
+  - *Romanization*: romaji in place of the line (default), below it, or off; see
+    [Romanization](#romanization)
   - *Other lines*: size, weight, shrink with distance (pyramid), fade with distance, spacing
 - **Player**
   - *Buttons*: previous / play-pause (1.5× along the row or column) / next, plus a smaller,
@@ -112,9 +116,32 @@ player that started last takes the lyrics; Firefox's YouTube hover previews are 
 pinned player wins while it plays. Following or switching moves DMS's own active player too
 (bar and dash).
 
+## Romanization
+
+Lyrics in a script your DMS language (Settings → Locale, or the system locale) does not read show
+in Latin letters: how they sound, not a translation. Japanese is read as modified Hepburn romaji
+(kanji read by the [Sudachi](https://github.com/WorksApplications/sudachi.rs) morphological
+analyser, particles as *wa*, *e*, *wo*), Chinese as pinyin with tone marks
+([pypinyin](https://github.com/mozillazg/python-pinyin)), Korean as Revised Romanization (built
+in). Japanese is left as it is for a Japanese DMS, Chinese characters for Chinese, Hangul for
+Korean. Synced lyrics keep their word timings; *Below the line* sings the romaji with the line,
+at the size of background vocals.
+
+Japanese and Chinese need two Python packages, in a venv the plugin looks for first:
+
+```sh
+python3 -m venv ~/.local/share/pureLyricsPlus/venv
+~/.local/share/pureLyricsPlus/venv/bin/pip install sudachipy sudachidict_core pypinyin
+```
+
+Without them those lines stay as they are, and the DMS log names the missing packages. Korean
+needs nothing. Delete `~/.local/share/pureLyricsPlus` to remove them.
+
 ## Requirements
 
 - DMS >= 2.1.2 with the lyrics backend (`dms` server capability `lyrics`)
+- For romanization of Japanese and Chinese: Python 3 with `sudachipy`, `sudachidict_core` and
+  `pypinyin` (see [Romanization](#romanization))
 
 ## Plugin id
 
