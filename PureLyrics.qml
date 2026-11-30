@@ -159,6 +159,51 @@ DesktopPluginComponent {
         property var lyricsFocusTarget: null
     }
 
+    // DMS only corrects drift past 1 s, and anchors on one Position read. Players such as Feishin
+    // publish Position in steps, so one read can be up to 0.25 s behind. A read is never ahead, so
+    // the freshest of the last few reads (the highest position minus wall time) is the real position.
+    Timer {
+        id: syncProbe
+        property var offsets: []
+        // Fast until the window is full, then slow: the audio clock barely drifts after that.
+        interval: offsets.length < 6 ? 310 : 1700
+        repeat: true
+        running: !!overlay && overlay.visible && overlay.synced && overlay.playing && overlay.controller.busName !== "" && DMSService.isConnected
+        onRunningChanged: offsets = []
+        onTriggered: {
+            const c = overlay.controller;
+            const token = c.serial;
+            const name = c.busName;
+            const rate = c.rate;
+            DMSService.dbusGetProperty("session", name, "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", "Position", response => {
+                if (token !== c.serial || name !== c.busName || rate !== c.rate || !c.playing || response.error)
+                    return;
+                const wall = Date.now();
+                const offset = Number(response.result?.value) / 1e6 - wall * rate / 1000;
+                if (!Number.isFinite(offset))
+                    return;
+                // A seek or a stall moves the offset; start over from this read.
+                const kept = offsets.length && Math.abs(offset - Math.max(...offsets)) > 0.5 ? [] : offsets.slice(-11);
+                kept.push(offset);
+                offsets = kept;
+                if (kept.length < 4)
+                    return;
+                const observed = Math.max(...kept) + wall * rate / 1000;
+                const drift = Math.abs(observed - c.currentTime());
+                if (drift < 0.08 || drift >= 1)
+                    return;
+                c.anchorPosition = observed;
+                c.anchorWall = wall;
+                c.resync();
+            });
+        }
+    }
+    Connections {
+        target: overlay.controller
+        function onSerialChanged() { syncProbe.offsets = []; }
+        function onJumpingChanged() { if (overlay.controller.jumping) syncProbe.offsets = []; }
+    }
+
     LyricsOverlay {
         id: overlay
         anchors.fill: parent
