@@ -160,7 +160,7 @@ DesktopPluginComponent {
     }
 
     // DMS only corrects drift past 1 s, and anchors on one Position read. Players such as Feishin
-    // publish Position in steps, so one read can be up to 0.25 s behind. A read is never ahead, so
+    // publish Position in steps (Firefox in whole seconds), so one read can be up to 1 s behind. A read is never ahead, so
     // the freshest of the last few reads (the highest position minus wall time) is the real position.
     Timer {
         id: syncProbe
@@ -182,8 +182,8 @@ DesktopPluginComponent {
                 const offset = Number(response.result?.value) / 1e6 - wall * rate / 1000;
                 if (!Number.isFinite(offset))
                     return;
-                // A seek or a stall moves the offset; start over from this read.
-                const kept = offsets.length && Math.abs(offset - Math.max(...offsets)) > 0.5 ? [] : offsets.slice(-11);
+                // A seek or a stall moves the offset past one whole-second step; start over from this read.
+                const kept = offsets.length && Math.abs(offset - Math.max(...offsets)) > 1.5 ? [] : offsets.slice(-11);
                 kept.push(offset);
                 offsets = kept;
                 if (kept.length < 4)
