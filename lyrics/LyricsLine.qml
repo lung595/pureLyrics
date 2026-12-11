@@ -567,7 +567,8 @@ Item {
                 readonly property bool floating: root.floatWords && root.animationsEnabled && lyricsPart.timed && !lyricsPart.part.background
                 property real floatAmount: floating && root.promoted ? 1 : 0
                 // A bool, so the slices are rebuilt only when it flips, not on every frame of the settle.
-                readonly property bool sliced: floating && (root.promoted || floatAmount > 0)
+                // root is null once the line is torn down while the settle animation still runs.
+                readonly property bool sliced: floating && (root?.promoted || floatAmount > 0)
                 Behavior on floatAmount {
                     NumberAnimation {
                         duration: root.moveDuration
