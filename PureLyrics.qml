@@ -23,11 +23,11 @@ DesktopPluginComponent {
     }
     readonly property int activeWeight: pluginData.activeWeight ?? 800
     readonly property int restWeight: pluginData.restWeight ?? 500
-    readonly property bool smoothSweep: pluginData.smoothSweep ?? false
+    readonly property bool smoothSweep: (pluginData.smoothSweep ?? false) && !Theme.reduceMotion
     readonly property bool oneLine: pluginData.oneLine ?? false
     readonly property string romanize: pluginData.romanize ?? "replace"
     // Low power drops the effects that redraw every frame while words are sung.
-    readonly property bool lowPower: pluginData.lowPower ?? true
+    readonly property bool lowPower: (pluginData.lowPower ?? true) || Theme.reduceMotion === true
     readonly property bool shadow: !lowPower && (pluginData.shadow ?? true)
     readonly property bool glow: !lowPower && (pluginData.glow ?? false)
     readonly property bool showHeader: pluginData.showHeader ?? true
@@ -204,9 +204,42 @@ DesktopPluginComponent {
         function onJumpingChanged() { if (overlay.controller.jumping) syncProbe.offsets = []; }
     }
 
+    // Behind windows nobody sees the lyrics, so they stop: no frame, no clock, no subscription.
+    // niri tells no x for a tiled window. The focused column is always fully in view, so what it covers
+    // wherever it stands is known: between (screen - column) and column. Floating windows give their place.
+    // shortcut: a narrower column in front of the widget counts as not covering; upgrade when niri reports tile positions.
+    readonly property bool covered: {
+        const window = QsWindow.window;
+        const screen = window?.screen;
+        if (!CompositorService.isNiri || !screen || NiriService.inOverview)
+            return false;
+        const left = window.margins?.left ?? 0, top = window.margins?.top ?? 0;
+        const hides = (x0, y0, x1, y1) => {
+            const w = Math.min(x1, left + root.width) - Math.max(x0, left);
+            const h = Math.min(y1, top + root.height) - Math.max(y0, top);
+            return w > 0 && h > 0 && w * h >= 0.95 * root.width * root.height;
+        };
+        const workspace = NiriService.allWorkspaces.find(ws => ws.output === screen.name && ws.is_active);
+        const windows = NiriService.windows.filter(w => workspace && w.workspace_id === workspace.id && w.layout?.tile_size);
+        for (const w of windows) {
+            const pos = w.layout.tile_pos_in_workspace_view;
+            const [width, height] = w.layout.tile_size;
+            if (w.is_floating && pos && hides(pos[0], pos[1], pos[0] + width, pos[1] + height))
+                return true;
+        }
+        const column = windows.find(w => !w.is_floating && w.id === workspace.active_window_id)?.layout.pos_in_scrolling_layout?.[0];
+        if (column === undefined)
+            return false;
+        const tiles = windows.filter(w => !w.is_floating && w.layout.pos_in_scrolling_layout?.[0] === column).map(w => w.layout.tile_size);
+        const wide = Math.min(...tiles.map(size => size[0]));
+        const high = tiles.reduce((sum, size) => sum + size[1], 0);
+        return hides(screen.width - wide, screen.height - high, wide, high);
+    }
+
     LyricsOverlay {
         id: overlay
         anchors.fill: parent
+        visible: !root.covered
         player: prefs
         radius: Theme.cornerRadius * 2
         backgroundColor: Theme.withAlpha(Theme.surfaceContainerHighest, root.backgroundOpacity)
@@ -223,7 +256,6 @@ DesktopPluginComponent {
         restScale: root.restScale
         depthBlur: root.depthBlur
         floatWords: root.floatWords
-        lowPower: root.lowPower
         textAlign: root.resolvedAlign
         leftRoom: root.playerSide === "left" ? root.playerRoom : 0
         rightRoom: root.playerSide === "right" ? root.playerRoom : 0

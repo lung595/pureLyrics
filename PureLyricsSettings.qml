@@ -443,7 +443,7 @@ PluginSettings {
                             ToggleSetting {
                                 settingKey: "smoothSweep"
                                 label: I18n.tr("Smooth sweep")
-                                description: I18n.tr("The fill glides through each word instead of stepping. Uses more CPU: redraws every frame while a line is sung.")
+                                description: I18n.tr("The fill glides through each word instead of stepping. Uses more CPU: redraws 30 times a second while a line is sung.")
                                 defaultValue: false
                             }
                         }

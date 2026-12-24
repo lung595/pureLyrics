@@ -51,9 +51,12 @@ The sung fill takes the DMS theme colour (`Theme.primary`) instead of the cover-
   so a song is fetched once.
 - The controller wakes on word and line cues, not on a fixed poll.
 - With **Smooth sweep** off (default), the fill only redraws on cues, estimated words included.
-  Turn it on for the gliding fill of the dash; it redraws every frame while a line is sung.
-- **Low power** (on by default) turns off floating words, depth blur, text shadow and glow, and
-  steps a smooth sweep at 30 fps. Turn it off to use those effects.
+  Turn it on for the gliding fill of the dash; it redraws 30 times a second while a line is sung,
+  whatever the screen's rate. Moving to the next line stays at the full rate for about a second.
+- On niri, lyrics behind a window stop: no redraw, no clock, no subscription. A tiled window narrower
+  than the screen may not count, since niri does not report where it stands.
+- **Low power** (on by default) turns off floating words, depth blur, text shadow and glow.
+  Turn it off to use those effects.
 - The widget hides when no player is playing, and then drops its lyrics subscription.
 - Romanization runs one short Python process per song (about 0.05 s), only for lyrics in a script
   the DMS language does not read, and keeps its answer for as long as the song is shown.
@@ -87,9 +90,9 @@ lines' options in one-line mode. **Reset to defaults** sits at the bottom (click
   - *Seek*: click a line to seek
 - **Style**
   - *Motion*: low power (on by default, hides the effect settings), floating words, smooth sweep
-    (redraws every frame while a line is sung)
+    (redraws 30 times a second while a line is sung)
   - *Depth*: depth blur on the lines around the sung one, text shadow (on by default), glow
-    (animates every frame)
+    (breathes with the smooth sweep, steady without it)
   - *Card*: background and border opacity
 - **Info**
   - *Labels*: singer name chip (when the singer changes, while they sing, on hover, off; the artist

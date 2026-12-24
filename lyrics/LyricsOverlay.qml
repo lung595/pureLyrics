@@ -18,8 +18,6 @@ FocusScope {
     property color backgroundColor: DashMetrics.cardColor
     property bool following: true
     property real now: 0
-    // Low power steps a smooth sweep at 30 fps instead of every frame.
-    property bool lowPower: false
     property int pushedItem: -1
     property bool animateFollow: false
     property var heightCache: ({})
@@ -490,18 +488,13 @@ FocusScope {
         onTriggered: root.stepCue()
     }
 
-    FrameAnimation {
-        id: clock
-        running: root.clockActive && !root.lowPower
-        onTriggered: root.now = root.controller.shownTime()
-        onRunningChanged: root.now = root.controller.shownTime()
-    }
-
+    // 30 fps, not every frame: a 120 Hz screen would redraw the whole scene four times as often.
+    // All that moves while a line is sung follows this clock, so nothing else asks for frames.
     Timer {
-        id: slowClock
+        id: clock
         interval: 33
         repeat: true
-        running: root.clockActive && root.lowPower
+        running: root.clockActive
         onTriggered: root.now = root.controller.shownTime()
         onRunningChanged: root.now = root.controller.shownTime()
     }

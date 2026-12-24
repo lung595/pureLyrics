@@ -310,7 +310,8 @@ Item {
                 progress: root.ringProgress
                 color: root.lit ? Theme.primary : root.restingColor
                 trackColor: root.lit && root.following ? Theme.withAlpha(Theme.primary, DashMetrics.lyricsRestAlpha) : root.restingColor
-                waveSpeed: root.promoted && root.playing && root.animationsEnabled ? wavelength : 0
+                // A rolling wave redraws at the full screen rate; the ring still fills with the clock.
+                waveSpeed: 0
 
                 Behavior on color {
                     enabled: root.animationsEnabled
@@ -490,13 +491,19 @@ Item {
 
         required property var modelData
         readonly property bool started: root.shownClock >= modelData.t
-        property real rise: 0
+        readonly property real riseTime: Math.max(0.28, Math.min(1.6, modelData.e - modelData.t))
+        readonly property real sweptRise: started ? 1 - Math.pow(1 - Math.min(1, (root.shownClock - modelData.t) / riseTime), 3) : 0
+        property real steppedRise: 0
+        // With the sweep the clock moves it; without, the clock only ticks per word and an animation fills in.
+        readonly property real rise: root.sweep ? sweptRise : steppedRise
 
-        Component.onCompleted: rise = started ? 1 : 0
+        Component.onCompleted: steppedRise = started ? 1 : 0
         onStartedChanged: {
+            if (root.sweep)
+                return;
             riseAnimation.stop();
             if (!started) {
-                rise = 0;
+                steppedRise = 0;
                 return;
             }
             riseAnimation.duration = Math.max(280, Math.min(1600, (modelData.e - root.shownClock) * 1000));
@@ -505,7 +512,7 @@ Item {
         NumberAnimation {
             id: riseAnimation
             target: wordRise
-            property: "rise"
+            property: "steppedRise"
             to: 1
             easing.type: Easing.OutCubic
             paused: running && !root.playing
@@ -724,14 +731,8 @@ Item {
                     colorization: 1
                     colorizationColor: lyricsPart.fillColor
                     brightness: 0.3
-                    opacity: 0.5
-
-                    SequentialAnimation on opacity {
-                        running: glowEffect.visible && root.playing && root.animationsEnabled
-                        loops: Animation.Infinite
-                        NumberAnimation { to: 0.75; duration: 1600; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: 0.35; duration: 1600; easing.type: Easing.InOutSine }
-                    }
+                    // Breathes on the sweep's clock, 3.2 s a cycle; steady without it.
+                    opacity: visible && root.sweep && Number.isFinite(root.shownClock) ? 0.55 + 0.2 * Math.sin(root.shownClock * Math.PI / 1.6) : 0.55
                 }
 
                 Repeater {
@@ -741,7 +742,9 @@ Item {
                         id: word
 
                         readonly property bool singing: started && root.shownClock < modelData.e
-                        property real shine: singing && row.floatAmount > 0 ? 1 : 0
+                        property real steppedShine: singing && row.floatAmount > 0 ? 1 : 0
+                        readonly property real sweptShine: !started || row.floatAmount <= 0 ? 0 : singing ? Math.min(1, (root.shownClock - modelData.t) / 0.18) : Math.max(0, 1 - (root.shownClock - modelData.e) / 0.7)
+                        readonly property real shine: root.sweep ? sweptShine : steppedShine
 
                         x: modelData.a
                         width: modelData.b - modelData.a
@@ -751,7 +754,8 @@ Item {
                             y: -row.height * 0.08 * word.rise * row.floatAmount
                         }
 
-                        Behavior on shine {
+                        Behavior on steppedShine {
+                            enabled: !root.sweep
                             NumberAnimation {
                                 duration: word.singing ? 180 : 700
                                 easing.type: Easing.OutCubic
